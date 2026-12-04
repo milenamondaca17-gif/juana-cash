@@ -28,7 +28,7 @@ module.exports = function initBot(client, enviarMensaje, BACKEND_PORT, http) {
     // Cache de productos para búsqueda fuzzy local
     let productosCache = null;
     let cacheTs = 0;
-    const CACHE_TTL = 5 * 60 * 1000;
+    const CACHE_TTL = 2 * 60 * 1000; // 2 min para que precios actualizados aparezcan rápido
 
     async function getProductos() {
         if (productosCache && Date.now() - cacheTs < CACHE_TTL) return productosCache;
@@ -46,7 +46,15 @@ module.exports = function initBot(client, enviarMensaje, BACKEND_PORT, http) {
             .replace(/[^a-z0-9]/g,' ').replace(/\s+/g,' ').trim();
     }
 
-    // Similaridad mejorada: tildes, abreviaturas, números
+    // Similitud de caracteres al inicio de dos palabras (manejo de errores tipográficos)
+    function charSim(a, b) {
+        const len = Math.min(a.length, b.length);
+        let m = 0;
+        for (let i = 0; i < len; i++) { if (a[i] === b[i]) m++; else break; }
+        return m / Math.max(a.length, b.length);
+    }
+
+    // Similaridad mejorada: tildes, abreviaturas, números, typos leves
     function similaridad(query, nombre) {
         const q = norm(query);
         const n = norm(nombre);
@@ -55,9 +63,16 @@ module.exports = function initBot(client, enviarMensaje, BACKEND_PORT, http) {
         const wq = q.split(' ').filter(w => w.length > 1);
         const wn = n.split(' ').filter(w => w.length > 1);
         if (wq.length === 0) return 0;
-        // Coincidencia exacta de palabra O una contiene a la otra
-        const matches = wq.filter(w => wn.some(x => x === w || x.startsWith(w) || w.startsWith(x)));
-        return matches.length / wq.length;
+        let score = 0;
+        for (const w of wq) {
+            if (wn.some(x => x === w))                              { score += 1.0; continue; }
+            if (wn.some(x => x.startsWith(w) || w.startsWith(x)))  { score += 0.9; continue; }
+            if (wn.some(x => x.includes(w)   || w.includes(x)))    { score += 0.7; continue; }
+            // typo leve: al menos 75% de caracteres del inicio coinciden
+            const best = Math.max(...wn.map(x => charSim(w, x)));
+            if (best >= 0.75) { score += best * 0.6; continue; }
+        }
+        return score / wq.length;
     }
 
     // Historial de conversación por usuario (en memoria, se limpia si pasan 20 min sin actividad)
@@ -313,12 +328,22 @@ module.exports = function initBot(client, enviarMensaje, BACKEND_PORT, http) {
             }
             case "buscar_producto": {
                 const todos = await getProductos();
-                const resultados = todos
-                    .map(p => ({ id:p.id, nombre:p.nombre, precio:p.precio, sim: similaridad(params.nombre, p.nombre) }))
-                    .filter(p => p.sim >= 0.5)
+                let resultados = todos
+                    .map(p => ({ id:p.id, nombre:p.nombre, precio:p.precio_venta, sim: similaridad(params.nombre, p.nombre) }))
+                    .filter(p => p.sim >= 0.45)
                     .sort((a,b) => b.sim - a.sim)
-                    .slice(0, 5)
-                    .map(p => ({ id:p.id, nombre:p.nombre, precio:p.precio, coincidencia: Math.round(p.sim*100)+'%' }));
+                    .slice(0, 5);
+                // Si no encontró nada, bajar el umbral (búsqueda amplia)
+                if (!resultados.length) {
+                    resultados = todos
+                        .map(p => ({ id:p.id, nombre:p.nombre, precio:p.precio_venta, sim: similaridad(params.nombre, p.nombre) }))
+                        .filter(p => p.sim >= 0.25)
+                        .sort((a,b) => b.sim - a.sim)
+                        .slice(0, 3)
+                        .map(p => ({ ...p, coincidencia: Math.round(p.sim*100)+'% (baja confianza)' }));
+                } else {
+                    resultados = resultados.map(p => ({ id:p.id, nombre:p.nombre, precio:p.precio, coincidencia: Math.round(p.sim*100)+'%' }));
+                }
                 console.log(`🔍 buscar "${params.nombre}" → ${resultados.map(p=>p.nombre+'('+p.coincidencia+')').join(', ')||'sin resultados'}`);
                 return resultados;
             }

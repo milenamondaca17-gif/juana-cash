@@ -1,8 +1,8 @@
 {
-  "version": "4.10.65",
-  "desktop_version": "4.10.65",
+  "version": "4.10.66",
+  "desktop_version": "4.10.66",
   "apk_version": "4.3.1",
-  "installer_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.10.65/JuanaCash_Setup.exe",
+  "installer_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.10.66/JuanaCash_Setup.exe",
   "apk_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.3.1-apk/JuanaCash.apk",
-  "notas": "v4.10.65 - Auditoria reportes: todos los reportes verificados y funcionando correctamente"
+  "notas": "v4.10.66 - Bot IA: fix precio de productos (siempre daba undefined) + mejor busqueda fuzzy + cache de 2 min"
 }
