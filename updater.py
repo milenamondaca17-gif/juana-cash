@@ -178,18 +178,21 @@ _ya_verificando = False
 class Updater:
     def __init__(self):
         self.version_local = leer_version_local()
-        # Sincronizar caché con la versión instalada real
-        try:
-            cache_ver = "0.0.0"
-            if os.path.exists(_CACHE_FILE):
-                with open(_CACHE_FILE, "r", encoding="utf-8") as f:
-                    cache_ver = json.load(f).get("version", "0.0.0")
-            # Usar el mayor entre archivo instalado y caché
-            if version_mayor(cache_ver, self.version_local):
-                self.version_local = cache_ver
-                _log(f"Usando version de cache ({cache_ver}) por ser mas reciente")
-        except Exception:
-            pass
+        # Usar cache SOLO como fallback cuando version.json no existe o no pudo leerse.
+        # Si version.json existe, confiamos en él (el cache puede estar desactualizado
+        # de un instalador que descargó pero no terminó de instalarse correctamente).
+        if self.version_local == "0.0.0":
+            try:
+                if os.path.exists(_CACHE_FILE):
+                    with open(_CACHE_FILE, "r", encoding="utf-8") as f:
+                        cache_ver = json.load(f).get("version", "0.0.0")
+                    if cache_ver != "0.0.0":
+                        self.version_local = cache_ver
+                        _log(f"version.json no encontrado — usando cache como fallback: {cache_ver}")
+            except Exception:
+                pass
+        else:
+            _log(f"version.json encontrado, ignorando cache (version real: {self.version_local})")
 
     def verificar(self,
                   on_preguntar=None,
