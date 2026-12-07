@@ -234,9 +234,14 @@ def reporte_por_turno(desde: str, hasta: str, nombre: str = None, turno: str = N
     items_q = db.query(ItemVenta, Producto).join(
         Producto, ItemVenta.producto_id == Producto.id
     ).filter(ItemVenta.venta_id.in_(venta_ids))
-    if nombre:
-        items_q = items_q.filter(Producto.nombre.ilike(f'%{nombre}%'))
     items_rows = items_q.all()
+
+    # Filtrar por nombre en Python para soportar búsqueda sin acento (SQLite no lo hace)
+    if nombre:
+        def _norm(s):
+            return s.lower().translate(str.maketrans('áéíóúàèìòùäëïöüñ', 'aeiouaeiouaeioun'))
+        n = _norm(nombre)
+        items_rows = [(i, p) for i, p in items_rows if n in _norm(p.nombre)]
 
     # Mapa venta_id → items filtrados
     from collections import defaultdict

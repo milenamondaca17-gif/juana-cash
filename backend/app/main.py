@@ -47,6 +47,20 @@ with engine.connect() as _conn:
         except Exception:
             pass
 
+# Índices de rendimiento — no modifican datos, solo aceleran queries
+with engine.connect() as _conn:
+    for _idx_sql in [
+        "CREATE INDEX IF NOT EXISTS ix_ventas_fecha ON ventas (fecha)",
+        "CREATE INDEX IF NOT EXISTS ix_items_venta_venta_id ON items_venta (venta_id)",
+        "CREATE INDEX IF NOT EXISTS ix_items_venta_producto_id ON items_venta (producto_id)",
+        "CREATE INDEX IF NOT EXISTS ix_ventas_estado ON ventas (estado)",
+    ]:
+        try:
+            _conn.execute(_text(_idx_sql))
+            _conn.commit()
+        except Exception:
+            pass
+
 app = FastAPI(title="Juana Cash API")
 
 import traceback as _tb, os as _os, datetime as _datetime, json as _json, sys as _sys
