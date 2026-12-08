@@ -51,9 +51,11 @@ with engine.connect() as _conn:
 with engine.connect() as _conn:
     for _idx_sql in [
         "CREATE INDEX IF NOT EXISTS ix_ventas_fecha ON ventas (fecha)",
+        "CREATE INDEX IF NOT EXISTS ix_ventas_fecha_estado ON ventas (fecha, estado)",
         "CREATE INDEX IF NOT EXISTS ix_items_venta_venta_id ON items_venta (venta_id)",
         "CREATE INDEX IF NOT EXISTS ix_items_venta_producto_id ON items_venta (producto_id)",
         "CREATE INDEX IF NOT EXISTS ix_ventas_estado ON ventas (estado)",
+        "ANALYZE",
     ]:
         try:
             _conn.execute(_text(_idx_sql))

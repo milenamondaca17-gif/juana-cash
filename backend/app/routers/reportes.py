@@ -233,15 +233,17 @@ def reporte_por_turno(desde: str, hasta: str, nombre: str = None, turno: str = N
     u_ids = {v.usuario_id for v in ventas if v.usuario_id}
     usuarios = {u.id: u.nombre for u in db.query(Usuario).filter(Usuario.id.in_(list(u_ids))).all()} if u_ids else {}
 
-    # Traer items con producto usando JOIN (evita IN clause con miles de IDs)
-    items_rows = db.query(ItemVenta, Producto).join(
-        Producto, ItemVenta.producto_id == Producto.id
-    ).join(
-        Venta, ItemVenta.venta_id == Venta.id
-    ).filter(
+    # Subquery: SQLite usa ix_ventas_fecha_estado para obtener IDs, luego
+    # ix_items_venta_venta_id para los items — plan garantizado y rápido
+    venta_subq = db.query(Venta.id).filter(
         Venta.fecha >= desde_dt,
         Venta.fecha <= hasta_dt,
         Venta.estado == 'completada'
+    ).subquery()
+    items_rows = db.query(ItemVenta, Producto).join(
+        Producto, ItemVenta.producto_id == Producto.id
+    ).filter(
+        ItemVenta.venta_id.in_(venta_subq)
     ).all()
 
     # Filtrar por nombre en Python para soportar búsqueda sin acento (SQLite no lo hace)
