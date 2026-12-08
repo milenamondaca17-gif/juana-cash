@@ -819,64 +819,9 @@ class ReportesScreen(QWidget):
             except Exception:
                 return None
 
-        def _mostrar(data):
-            if data is None:
-                self.turn_lbl_prod.setText("Error al conectar con el servidor.")
-                return
-            filas   = data.get("filas", [])
-            resumen = data.get("resumen", {})
-            nombre_b = data.get("nombre_buscado", "")
-            tiene_producto = bool(nombre_b)
-
-            # Actualizar cards
-            if tiene_producto:
-                self.turn_card_man[1].setText(_p(resumen.get("prod_manana", 0)))
-                self.turn_card_tard[1].setText(_p(resumen.get("prod_tarde", 0)))
-                self.turn_card_tot[1].setText(_p(resumen.get("prod_manana", 0) + resumen.get("prod_tarde", 0)))
-                self.turn_lbl_prod.setText(
-                    f"Mostrando ventas de '{nombre_b}' — {len(filas)} días con ventas"
-                )
-            else:
-                self.turn_card_man[1].setText(_p(resumen.get("manana", 0)))
-                self.turn_card_tard[1].setText(_p(resumen.get("tarde", 0)))
-                self.turn_card_tot[1].setText(_p(resumen.get("total", 0)))
-                self.turn_lbl_prod.setText(f"{len(filas)} registros encontrados")
-
-            # Configurar columnas según si hay filtro de producto
-            if tiene_producto:
-                cols = ["Fecha", "Turno", "Cajera", "Tickets", nombre_b.title(), "Total turno"]
-            else:
-                cols = ["Fecha", "Turno", "Cajera", "Tickets", "Carnicería", "Fiambrería", "Total"]
-
-            self.tabla_turnos.setColumnCount(len(cols))
-            self.tabla_turnos.setHorizontalHeaderLabels(cols)
-            self.tabla_turnos.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
-            self.tabla_turnos.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
-            for i in range(1, len(cols)):
-                if i != 2:
-                    self.tabla_turnos.horizontalHeader().setSectionResizeMode(i, QHeaderView.ResizeMode.ResizeToContents)
-
-            self.tabla_turnos.setRowCount(len(filas))
-            for row, f in enumerate(filas):
-                turno_txt = "☀️ Mañana" if f["turno"] == "mañana" else "🌙 Tarde"
-                color = QColor("#2d2a1a") if f["turno"] == "mañana" else QColor("#1a1a2d")
-
-                if tiene_producto:
-                    vals = [f["fecha"], turno_txt, f["cajera"], str(f["tickets"]),
-                            _p(f.get("producto_total") or 0), _p(f["total"])]
-                else:
-                    vals = [f["fecha"], turno_txt, f["cajera"], str(f["tickets"]),
-                            _p(f["carniceria"]), _p(f["fiambreria"]), _p(f["total"])]
-
-                for col, val in enumerate(vals):
-                    cell = QTableWidgetItem(val)
-                    cell.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                    cell.setBackground(QBrush(color))
-                    self.tabla_turnos.setItem(row, col, cell)
-
         def _run():
             d = _fetch()
-            QTimer.singleShot(0, lambda: _mostrar(d))
+            QTimer.singleShot(0, lambda: self._aplicar_turnos(d))
         threading.Thread(target=_run, daemon=True).start()
 
     # ── TAB 3: BUSCAR PRODUCTO ───────────────────────────────────────────────
@@ -959,35 +904,78 @@ class ReportesScreen(QWidget):
             except Exception:
                 return None
 
-        def _mostrar(data):
-            if data is None:
-                self.buscar_prod_lbl.setText("Error al conectar con el servidor.")
-                return
-            resultados = data.get("resultados", [])
-            total_tickets = data.get("total_tickets", 0)
-            self.buscar_prod_lbl.setText(
-                f"Se encontraron {total_tickets} ventas de '{nombre}' en los últimos {dias} días."
-            )
-            self.tabla_buscar.setRowCount(len(resultados))
-            for row, item in enumerate(resultados):
-                vals = [
-                    item.get("producto", ""),
-                    item.get("fecha", ""),
-                    item.get("hora", ""),
-                    str(item.get("ticket", "")),
-                    item.get("cajero", ""),
-                    f"{float(item.get('cantidad', 0)):g}",
-                    _p(item.get("subtotal", 0)),
-                ]
-                for col, val in enumerate(vals):
-                    cell = QTableWidgetItem(val)
-                    cell.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                    self.tabla_buscar.setItem(row, col, cell)
-
         def _fetch():
             data = _cargar()
-            QTimer.singleShot(0, lambda: _mostrar(data))
+            QTimer.singleShot(0, lambda: self._aplicar_buscar(data, nombre, dias))
         threading.Thread(target=_fetch, daemon=True).start()
+
+    def _aplicar_turnos(self, data):
+        if data is None:
+            self.turn_lbl_prod.setText("Error al conectar con el servidor.")
+            return
+        filas    = data.get("filas", [])
+        resumen  = data.get("resumen", {})
+        nombre_b = data.get("nombre_buscado", "")
+        tiene_producto = bool(nombre_b)
+        if tiene_producto:
+            self.turn_card_man[1].setText(_p(resumen.get("prod_manana", 0)))
+            self.turn_card_tard[1].setText(_p(resumen.get("prod_tarde", 0)))
+            self.turn_card_tot[1].setText(_p(resumen.get("prod_manana", 0) + resumen.get("prod_tarde", 0)))
+            self.turn_lbl_prod.setText(f"Mostrando ventas de '{nombre_b}' — {len(filas)} días con ventas")
+        else:
+            self.turn_card_man[1].setText(_p(resumen.get("manana", 0)))
+            self.turn_card_tard[1].setText(_p(resumen.get("tarde", 0)))
+            self.turn_card_tot[1].setText(_p(resumen.get("total", 0)))
+            self.turn_lbl_prod.setText(f"{len(filas)} registros encontrados")
+        cols = (["Fecha", "Turno", "Cajera", "Tickets", nombre_b.title(), "Total turno"]
+                if tiene_producto else
+                ["Fecha", "Turno", "Cajera", "Tickets", "Carnicería", "Fiambrería", "Total"])
+        self.tabla_turnos.setColumnCount(len(cols))
+        self.tabla_turnos.setHorizontalHeaderLabels(cols)
+        self.tabla_turnos.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        self.tabla_turnos.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+        for i in range(1, len(cols)):
+            if i != 2:
+                self.tabla_turnos.horizontalHeader().setSectionResizeMode(i, QHeaderView.ResizeMode.ResizeToContents)
+        self.tabla_turnos.setRowCount(len(filas))
+        for row, f in enumerate(filas):
+            turno_txt = "☀️ Mañana" if f["turno"] == "mañana" else "🌙 Tarde"
+            color = QColor("#2d2a1a") if f["turno"] == "mañana" else QColor("#1a1a2d")
+            vals = ([f["fecha"], turno_txt, f["cajera"], str(f["tickets"]),
+                     _p(f.get("producto_total") or 0), _p(f["total"])]
+                    if tiene_producto else
+                    [f["fecha"], turno_txt, f["cajera"], str(f["tickets"]),
+                     _p(f["carniceria"]), _p(f["fiambreria"]), _p(f["total"])])
+            for col, val in enumerate(vals):
+                cell = QTableWidgetItem(val)
+                cell.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                cell.setBackground(QBrush(color))
+                self.tabla_turnos.setItem(row, col, cell)
+
+    def _aplicar_buscar(self, data, nombre, dias):
+        if data is None:
+            self.buscar_prod_lbl.setText("Error al conectar con el servidor.")
+            return
+        resultados = data.get("resultados", [])
+        total_tickets = data.get("total_tickets", 0)
+        self.buscar_prod_lbl.setText(
+            f"Se encontraron {total_tickets} ventas de '{nombre}' en los últimos {dias} días."
+        )
+        self.tabla_buscar.setRowCount(len(resultados))
+        for row, item in enumerate(resultados):
+            vals = [
+                item.get("producto", ""),
+                item.get("fecha", ""),
+                item.get("hora", ""),
+                str(item.get("ticket", "")),
+                item.get("cajero", ""),
+                f"{float(item.get('cantidad', 0)):g}",
+                _p(item.get("subtotal", 0)),
+            ]
+            for col, val in enumerate(vals):
+                cell = QTableWidgetItem(val)
+                cell.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                self.tabla_buscar.setItem(row, col, cell)
 
     def showEvent(self, event):
         super().showEvent(event)
