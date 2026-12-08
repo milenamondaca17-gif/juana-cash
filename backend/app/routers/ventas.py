@@ -160,9 +160,12 @@ def buscar_ventas_por_nombre(nombre: str, dias: int = 30, db: Session = Depends(
         Venta.fecha >= desde,
         Venta.estado != 'anulada'
     ).order_by(Venta.fecha.desc()).limit(100).all()
+    # Batch-load usuarios para evitar N+1 queries
+    u_ids = {v.usuario_id for _, v, _ in items if v.usuario_id}
+    usuarios = {u.id: u.nombre for u in db.query(Usuario).filter(Usuario.id.in_(list(u_ids))).all()} if u_ids else {}
     resultados = []
     for item, venta, prod in items:
-        cajero = venta.usuario.nombre if venta.usuario else ""
+        cajero = usuarios.get(venta.usuario_id, "")
         resultados.append({
             "ticket": venta.numero,
             "fecha":  venta.fecha.strftime("%Y-%m-%d"),

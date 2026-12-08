@@ -1,8 +1,8 @@
 {
-  "version": "4.10.68",
-  "desktop_version": "4.10.68",
+  "version": "4.10.69",
+  "desktop_version": "4.10.69",
   "apk_version": "4.3.1",
-  "installer_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.10.68/JuanaCash_Setup.exe",
+  "installer_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.10.69/JuanaCash_Setup.exe",
   "apk_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.3.1-apk/JuanaCash.apk",
-  "notas": "v4.10.68 - Reportes: indices de BD para queries rapidas + busqueda por producto sin problema de acentos"
+  "notas": "v4.10.69 - Fix reportes Turnos y Buscar Producto: elimina N+1 queries que causaban cuelgue de 1-2 minutos"
 }

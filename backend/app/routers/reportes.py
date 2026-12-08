@@ -5,6 +5,7 @@ from datetime import date, timedelta, datetime
 from ..database import get_db
 from ..models.venta import Venta, ItemVenta, Pago
 from ..models.producto import Producto, Categoria
+from ..models.usuario import Usuario
 from .. import models
 
 router = APIRouter(prefix="/reportes", tags=["Reportes"])
@@ -225,16 +226,23 @@ def reporte_por_turno(desde: str, hasta: str, nombre: str = None, turno: str = N
         Venta.estado == 'completada'
     ).all()
 
-    # Ids de ventas para filtrar items
-    venta_ids = [v.id for v in ventas]
-    if not venta_ids:
+    if not ventas:
         return {'filas': [], 'resumen': {'manana': 0, 'tarde': 0, 'total': 0}, 'nombre_buscado': nombre or ''}
 
-    # Traer items con producto
-    items_q = db.query(ItemVenta, Producto).join(
+    # Batch-load usuarios para evitar N+1 queries
+    u_ids = {v.usuario_id for v in ventas if v.usuario_id}
+    usuarios = {u.id: u.nombre for u in db.query(Usuario).filter(Usuario.id.in_(list(u_ids))).all()} if u_ids else {}
+
+    # Traer items con producto usando JOIN (evita IN clause con miles de IDs)
+    items_rows = db.query(ItemVenta, Producto).join(
         Producto, ItemVenta.producto_id == Producto.id
-    ).filter(ItemVenta.venta_id.in_(venta_ids))
-    items_rows = items_q.all()
+    ).join(
+        Venta, ItemVenta.venta_id == Venta.id
+    ).filter(
+        Venta.fecha >= desde_dt,
+        Venta.fecha <= hasta_dt,
+        Venta.estado == 'completada'
+    ).all()
 
     # Filtrar por nombre en Python para soportar búsqueda sin acento (SQLite no lo hace)
     if nombre:
@@ -268,8 +276,8 @@ def reporte_por_turno(desde: str, hasta: str, nombre: str = None, turno: str = N
 
         filas[key]['tickets'].add(v.id)
         filas[key]['total'] += float(v.total)
-        if v.usuario:
-            filas[key]['cajeras'].add(v.usuario.nombre)
+        if v.usuario_id and v.usuario_id in usuarios:
+            filas[key]['cajeras'].add(usuarios[v.usuario_id])
 
         for item, prod in items_por_venta[v.id]:
             if prod.id == 3:
