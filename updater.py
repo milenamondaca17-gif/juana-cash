@@ -142,14 +142,26 @@ def descargar_e_instalar(installer_url, version_nueva,
         # Guardar en caché de usuario ANTES de lanzar el instalador
         _guardar_cache(version_nueva)
 
-        _log(f"Ejecutando instalador: {tmp}")
-        DETACHED_PROCESS     = 0x00000008
-        CREATE_NEW_PROCESS_GROUP = 0x00000200
-        subprocess.Popen(
-            [tmp, "/VERYSILENT", "/NORESTART", "/CLOSEAPPLICATIONS"],
-            creationflags=DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
-        )
-        _log("Instalador lanzado correctamente (proceso independiente)")
+        _log(f"Ejecutando instalador con elevacion UAC: {tmp}")
+        try:
+            import ctypes
+            ret = ctypes.windll.shell32.ShellExecuteW(
+                None, "runas", tmp,
+                "/VERYSILENT /NORESTART /CLOSEAPPLICATIONS",
+                None, 1
+            )
+            if ret <= 32:
+                raise OSError(f"ShellExecuteW retorno {ret}")
+            _log("Instalador lanzado con ShellExecuteW (UAC correcto)")
+        except Exception as _e:
+            _log(f"ShellExecuteW fallo ({_e}), usando Popen como fallback")
+            DETACHED_PROCESS = 0x00000008
+            CREATE_NEW_PROCESS_GROUP = 0x00000200
+            subprocess.Popen(
+                [tmp, "/VERYSILENT", "/NORESTART", "/CLOSEAPPLICATIONS"],
+                creationflags=DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+            )
+            _log("Instalador lanzado con Popen (fallback)")
 
         if callback_ok:
             callback_ok(version_nueva)
@@ -238,6 +250,22 @@ class Updater:
                     if on_sin_internet:
                         on_sin_internet()
                     return
+
+                # Si ya intentamos instalar esta versión y el instalador falló, no volver a intentar por 24hs
+                try:
+                    if os.path.exists(_CACHE_FILE):
+                        with open(_CACHE_FILE, "r", encoding="utf-8") as _fc:
+                            _cd = json.load(_fc)
+                        _cv = _cd.get("version", "0.0.0")
+                        _cf = datetime.fromisoformat(_cd.get("fecha", "2000-01-01"))
+                        _ch = (datetime.now() - _cf).total_seconds() / 3600
+                        if _cv == version_github and version_mayor(version_github, self.version_local) and _ch < 24:
+                            _log(f"Instalacion de {version_github} ya intentada hace {_ch:.1f}h y fallo (version real: {self.version_local}). Esperando 24hs.")
+                            if on_no_hay_update:
+                                on_no_hay_update()
+                            return
+                except Exception:
+                    pass
 
                 if not version_mayor(version_github, self.version_local):
                     _log("No hay actualizacion disponible")

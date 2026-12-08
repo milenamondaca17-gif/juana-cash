@@ -1,8 +1,8 @@
 {
-  "version": "4.10.70",
-  "desktop_version": "4.10.70",
+  "version": "4.10.71",
+  "desktop_version": "4.10.71",
   "apk_version": "4.3.1",
-  "installer_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.10.70/JuanaCash_Setup.exe",
+  "installer_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.10.71/JuanaCash_Setup.exe",
   "apk_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.3.1-apk/JuanaCash.apk",
-  "notas": "v4.10.70 - Fix updater: si rechazas la actualizacion no vuelve a preguntar en 24hs + descarga mas estable"
+  "notas": "v4.10.71 - Fix loop actualizacion: instalador con UAC correcto + cooldown 24hs si falla"
 }
