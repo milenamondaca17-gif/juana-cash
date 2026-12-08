@@ -324,18 +324,16 @@ class ReportesScreen(QWidget):
     def _cargar_dep_diario(self):
         desde = self.dep_desde.date().toString("yyyy-MM-dd")
         hasta = self.dep_hasta.date().toString("yyyy-MM-dd")
-        def _fetch():
-            try:
-                r = requests.get(f"{API_URL}/reportes/departamentos-diario",
-                                 params={"desde": f"{desde}T00:00:00", "hasta": f"{hasta}T23:59:59"},
-                                 timeout=8)
-                if r.status_code == 200:
-                    QTimer.singleShot(0, lambda d=r.json(): self._aplicar_dep_diario(d))
-                else:
-                    QTimer.singleShot(0, lambda: self.dep_tabla.setRowCount(0))
-            except Exception as e:
-                print(f"Error dep diario: {e}")
-        threading.Thread(target=_fetch, daemon=True).start()
+        try:
+            r = requests.get(f"{API_URL}/reportes/departamentos-diario",
+                             params={"desde": f"{desde}T00:00:00", "hasta": f"{hasta}T23:59:59"},
+                             timeout=30)
+            if r.status_code == 200:
+                self._aplicar_dep_diario(r.json())
+            else:
+                self.dep_tabla.setRowCount(0)
+        except Exception as e:
+            print(f"Error dep diario: {e}")
 
     def _aplicar_dep_diario(self, rows):
         total_carne = sum(float(x["carniceria"]) for x in rows)
@@ -809,20 +807,15 @@ class ReportesScreen(QWidget):
         self.turn_lbl_prod.setText("Buscando...")
         self.tabla_turnos.setRowCount(0)
 
-        def _fetch():
-            try:
-                params = {"desde": desde, "hasta": hasta}
-                if nombre: params["nombre"] = nombre
-                if turno != "todos": params["turno"] = turno
-                r = requests.get(f"{API_URL}/reportes/por-turno", params=params, timeout=10)
-                return r.json() if r.status_code == 200 else None
-            except Exception:
-                return None
-
-        def _run():
-            d = _fetch()
-            QTimer.singleShot(0, lambda: self._aplicar_turnos(d))
-        threading.Thread(target=_run, daemon=True).start()
+        try:
+            params = {"desde": desde, "hasta": hasta}
+            if nombre: params["nombre"] = nombre
+            if turno != "todos": params["turno"] = turno
+            r = requests.get(f"{API_URL}/reportes/por-turno", params=params, timeout=30)
+            data = r.json() if r.status_code == 200 else None
+        except Exception:
+            data = None
+        self._aplicar_turnos(data)
 
     # ── TAB 3: BUSCAR PRODUCTO ───────────────────────────────────────────────
     def _build_tab_buscar(self):
@@ -895,19 +888,13 @@ class ReportesScreen(QWidget):
 
         self.buscar_prod_lbl.setText("Buscando...")
         self.tabla_buscar.setRowCount(0)
-
-        def _cargar():
-            try:
-                r = requests.get(f"{API_URL}/ventas/buscar-por-nombre",
-                                 params={"nombre": nombre, "dias": dias}, timeout=10)
-                return r.json() if r.status_code == 200 else None
-            except Exception:
-                return None
-
-        def _fetch():
-            data = _cargar()
-            QTimer.singleShot(0, lambda: self._aplicar_buscar(data, nombre, dias))
-        threading.Thread(target=_fetch, daemon=True).start()
+        try:
+            r = requests.get(f"{API_URL}/ventas/buscar-por-nombre",
+                             params={"nombre": nombre, "dias": dias}, timeout=30)
+            data = r.json() if r.status_code == 200 else None
+        except Exception:
+            data = None
+        self._aplicar_buscar(data, nombre, dias)
 
     def _aplicar_turnos(self, data):
         if data is None:

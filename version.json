@@ -1,8 +1,8 @@
 {
-  "version": "4.10.73",
-  "desktop_version": "4.10.73",
+  "version": "4.10.74",
+  "desktop_version": "4.10.74",
   "apk_version": "4.3.1",
-  "installer_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.10.73/JuanaCash_Setup.exe",
+  "installer_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.10.74/JuanaCash_Setup.exe",
   "apk_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.3.1-apk/JuanaCash.apk",
-  "notas": "v4.10.73 - Fix Turnos y Buscar Producto clavados en Buscando"
+  "notas": "v4.10.74 - Fix definitivo reportes: llamadas sincronicas sin hilos"
 }
