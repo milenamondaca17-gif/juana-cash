@@ -1,8 +1,8 @@
 {
-  "version": "4.10.69",
-  "desktop_version": "4.10.69",
+  "version": "4.10.70",
+  "desktop_version": "4.10.70",
   "apk_version": "4.3.1",
-  "installer_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.10.69/JuanaCash_Setup.exe",
+  "installer_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.10.70/JuanaCash_Setup.exe",
   "apk_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.3.1-apk/JuanaCash.apk",
-  "notas": "v4.10.69 - Fix reportes Turnos y Buscar Producto: elimina N+1 queries que causaban cuelgue de 1-2 minutos"
+  "notas": "v4.10.70 - Fix updater: si rechazas la actualizacion no vuelve a preguntar en 24hs + descarga mas estable"
 }

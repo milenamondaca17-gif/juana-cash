@@ -24,7 +24,8 @@ VERSION_FILE = os.path.join(_BASE_DIR, "version.json")
 _DATA_DIR    = os.path.join(os.path.expanduser("~"), "JuanaCash_Data")
 _CACHE_FILE  = os.path.join(_DATA_DIR, "version_installed.json")
 
-LOG_FILE = os.path.join(_DATA_DIR, "juana_update.log")
+LOG_FILE        = os.path.join(_DATA_DIR, "juana_update.log")
+_SKIP_FILE      = os.path.join(_DATA_DIR, "update_skip.json")
 
 # ── Log ──────────────────────────────────────────────────────────────────────
 def _log(msg):
@@ -117,7 +118,8 @@ def descargar_e_instalar(installer_url, version_nueva,
                          callback_cerrar_app=None, callback_progreso=None):
     import urllib.request
     try:
-        tmp = tempfile.mktemp(suffix=".exe", prefix="JuanaCash_Update_")
+        os.makedirs(_DATA_DIR, exist_ok=True)
+        tmp = os.path.join(_DATA_DIR, "JuanaCash_Update_pending.exe")
         _log(f"Iniciando descarga de {installer_url} -> {tmp}")
 
         with urllib.request.urlopen(installer_url, context=_ssl_context()) as r:
@@ -215,6 +217,22 @@ class Updater:
                 _log("=== Inicio verificacion de actualizacion ===")
                 version_github, installer_url = obtener_version_github()
 
+                # Si el usuario ya rechazó esta versión hoy, no preguntar de nuevo
+                try:
+                    if version_github and os.path.exists(_SKIP_FILE):
+                        with open(_SKIP_FILE, "r", encoding="utf-8") as _f:
+                            _skip = json.load(_f)
+                        _skip_ver = _skip.get("version", "")
+                        _skip_fecha = datetime.fromisoformat(_skip.get("fecha", "2000-01-01"))
+                        _horas = (datetime.now() - _skip_fecha).total_seconds() / 3600
+                        if _skip_ver == version_github and _horas < 24:
+                            _log(f"Usuario rechazó {version_github} hace {_horas:.1f}h, saltando")
+                            if on_no_hay_update:
+                                on_no_hay_update()
+                            return
+                except Exception:
+                    pass
+
                 if version_github is None:
                     _log("Sin internet o error de red")
                     if on_sin_internet:
@@ -235,7 +253,20 @@ class Updater:
                     _log(f"Confirmacion usuario: {confirmar}")
 
                 if not confirmar:
+                    # Guardar que el usuario rechazó esta versión hoy
+                    try:
+                        with open(_SKIP_FILE, "w", encoding="utf-8") as _f:
+                            json.dump({"version": version_github, "fecha": datetime.now().isoformat()}, _f)
+                    except Exception:
+                        pass
                     return
+
+                # Limpiar skip al aceptar la actualización
+                try:
+                    if os.path.exists(_SKIP_FILE):
+                        os.remove(_SKIP_FILE)
+                except Exception:
+                    pass
 
                 if on_descargando:
                     on_descargando(version_github)
