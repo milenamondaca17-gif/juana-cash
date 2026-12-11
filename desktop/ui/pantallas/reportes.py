@@ -1317,6 +1317,7 @@ class ReportesScreen(QWidget):
 
     # ── WHATSAPP ─────────────────────────────────────────────────────────────
     def _wa_enviar_archivo(self, generar_pdf_func, nombre_sugerido, caption):
+        import base64, tempfile
         from PyQt6.QtWidgets import QInputDialog
         telefono, ok = QInputDialog.getText(
             self, "Enviar por WhatsApp",
@@ -1325,7 +1326,6 @@ class ReportesScreen(QWidget):
         if not ok or not telefono.strip():
             return
         telefono = telefono.strip()
-        import tempfile
         tmp = os.path.join(tempfile.gettempdir(), nombre_sugerido)
         try:
             generar_pdf_func(tmp)
@@ -1333,16 +1333,24 @@ class ReportesScreen(QWidget):
             QMessageBox.critical(self, "Error", f"No se pudo generar el archivo:\n{e}")
             return
         try:
+            with open(tmp, "rb") as f:
+                data_b64 = base64.b64encode(f.read()).decode("utf-8")
             r = requests.post(
                 "http://127.0.0.1:3001/send-file",
-                json={"phone": telefono, "filepath": tmp, "caption": caption},
-                timeout=20
+                json={
+                    "phone": telefono,
+                    "filename": nombre_sugerido,
+                    "mimetype": "application/pdf",
+                    "data": data_b64,
+                    "caption": caption
+                },
+                timeout=30
             )
-            data = r.json()
-            if data.get("ok"):
+            resp = r.json()
+            if resp.get("ok"):
                 QMessageBox.information(self, "Enviado", f"Archivo enviado a {telefono} ✓")
             else:
-                QMessageBox.warning(self, "Error WhatsApp", data.get("error", "Error desconocido"))
+                QMessageBox.warning(self, "Error WhatsApp", resp.get("error", "Error desconocido"))
         except Exception as e:
             QMessageBox.critical(self, "Error", f"No se pudo conectar al servidor WhatsApp:\n{e}")
         finally:

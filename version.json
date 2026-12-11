@@ -1,8 +1,8 @@
 {
-  "version": "4.10.75",
-  "desktop_version": "4.10.75",
+  "version": "4.10.76",
+  "desktop_version": "4.10.76",
   "apk_version": "4.3.1",
-  "installer_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.10.75/JuanaCash_Setup.exe",
+  "installer_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.10.76/JuanaCash_Setup.exe",
   "apk_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.3.1-apk/JuanaCash.apk",
-  "notas": "v4.10.75 - Exportar reportes a PDF, Excel y WhatsApp en tabs Departamentos, Turnos y Buscar Producto"
+  "notas": "v4.10.76 - Fix WhatsApp: envio de archivo por base64 sin ruta local"
 }
