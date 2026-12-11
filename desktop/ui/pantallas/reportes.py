@@ -237,6 +237,25 @@ class ReportesScreen(QWidget):
         btn_buscar.setStyleSheet(f"QPushButton {{ background: {_PRI}; color: white; border-radius: 6px; font-weight: bold; font-size: 12px; }} QPushButton:hover {{ background: {_T['primary_hover']}; }}")
         btn_buscar.clicked.connect(self._cargar_dep_diario)
         header.addWidget(btn_buscar)
+
+        btn_dep_pdf = QPushButton("📄 PDF")
+        btn_dep_pdf.setFixedSize(80, 34)
+        btn_dep_pdf.setStyleSheet("QPushButton { background: #7c3aed; color: white; border-radius: 6px; font-weight: bold; font-size: 12px; } QPushButton:hover { background: #6d28d9; }")
+        btn_dep_pdf.clicked.connect(self._exportar_dep_pdf)
+        header.addWidget(btn_dep_pdf)
+
+        btn_dep_xls = QPushButton("📊 Excel")
+        btn_dep_xls.setFixedSize(85, 34)
+        btn_dep_xls.setStyleSheet("QPushButton { background: #15803d; color: white; border-radius: 6px; font-weight: bold; font-size: 12px; } QPushButton:hover { background: #166534; }")
+        btn_dep_xls.clicked.connect(self._exportar_dep_excel)
+        header.addWidget(btn_dep_xls)
+
+        btn_dep_wa = QPushButton("📱 WhatsApp")
+        btn_dep_wa.setFixedSize(110, 34)
+        btn_dep_wa.setStyleSheet("QPushButton { background: #25d366; color: white; border-radius: 6px; font-weight: bold; font-size: 12px; } QPushButton:hover { background: #1ebe5d; }")
+        btn_dep_wa.clicked.connect(self._enviar_dep_whatsapp)
+        header.addWidget(btn_dep_wa)
+
         layout.addLayout(header)
 
         # Botones rápidos de período
@@ -745,6 +764,28 @@ class ReportesScreen(QWidget):
         btn_buscar.setStyleSheet(f"QPushButton {{ background: {_PRI}; color: white; border-radius: 6px; font-size: 13px; font-weight: bold; }} QPushButton:hover {{ background: {_T['primary_hover']}; }}")
         btn_buscar.clicked.connect(self._cargar_turnos)
         filtros.addWidget(btn_buscar)
+
+        btn_turn_pdf = QPushButton("📄 PDF")
+        btn_turn_pdf.setFixedSize(80, 34)
+        btn_turn_pdf.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_turn_pdf.setStyleSheet("QPushButton { background: #7c3aed; color: white; border-radius: 6px; font-weight: bold; font-size: 12px; } QPushButton:hover { background: #6d28d9; }")
+        btn_turn_pdf.clicked.connect(self._exportar_turn_pdf)
+        filtros.addWidget(btn_turn_pdf)
+
+        btn_turn_xls = QPushButton("📊 Excel")
+        btn_turn_xls.setFixedSize(85, 34)
+        btn_turn_xls.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_turn_xls.setStyleSheet("QPushButton { background: #15803d; color: white; border-radius: 6px; font-weight: bold; font-size: 12px; } QPushButton:hover { background: #166534; }")
+        btn_turn_xls.clicked.connect(self._exportar_turn_excel)
+        filtros.addWidget(btn_turn_xls)
+
+        btn_turn_wa = QPushButton("📱 WhatsApp")
+        btn_turn_wa.setFixedSize(110, 34)
+        btn_turn_wa.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_turn_wa.setStyleSheet("QPushButton { background: #25d366; color: white; border-radius: 6px; font-weight: bold; font-size: 12px; } QPushButton:hover { background: #1ebe5d; }")
+        btn_turn_wa.clicked.connect(self._enviar_turn_whatsapp)
+        filtros.addWidget(btn_turn_wa)
+
         layout.addLayout(filtros)
 
         # Botones rápidos de turno
@@ -858,6 +899,28 @@ class ReportesScreen(QWidget):
         btn_buscar.setStyleSheet(f"QPushButton {{ background: {_PRI}; color: white; border-radius: 8px; font-size: 14px; font-weight: bold; }} QPushButton:hover {{ background: {_T['primary_hover']}; }}")
         btn_buscar.clicked.connect(self._buscar_ventas_producto)
         busq_lay.addWidget(btn_buscar)
+
+        btn_busq_pdf = QPushButton("📄 PDF")
+        btn_busq_pdf.setFixedSize(80, 40)
+        btn_busq_pdf.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_busq_pdf.setStyleSheet("QPushButton { background: #7c3aed; color: white; border-radius: 8px; font-weight: bold; font-size: 13px; } QPushButton:hover { background: #6d28d9; }")
+        btn_busq_pdf.clicked.connect(self._exportar_buscar_pdf)
+        busq_lay.addWidget(btn_busq_pdf)
+
+        btn_busq_xls = QPushButton("📊 Excel")
+        btn_busq_xls.setFixedSize(90, 40)
+        btn_busq_xls.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_busq_xls.setStyleSheet("QPushButton { background: #15803d; color: white; border-radius: 8px; font-weight: bold; font-size: 13px; } QPushButton:hover { background: #166534; }")
+        btn_busq_xls.clicked.connect(self._exportar_buscar_excel)
+        busq_lay.addWidget(btn_busq_xls)
+
+        btn_busq_wa = QPushButton("📱 WhatsApp")
+        btn_busq_wa.setFixedSize(115, 40)
+        btn_busq_wa.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_busq_wa.setStyleSheet("QPushButton { background: #25d366; color: white; border-radius: 8px; font-weight: bold; font-size: 13px; } QPushButton:hover { background: #1ebe5d; }")
+        btn_busq_wa.clicked.connect(self._enviar_buscar_whatsapp)
+        busq_lay.addWidget(btn_busq_wa)
+
         layout.addLayout(busq_lay)
 
         self.buscar_prod_lbl = QLabel("")
@@ -963,6 +1026,476 @@ class ReportesScreen(QWidget):
                 cell = QTableWidgetItem(val)
                 cell.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                 self.tabla_buscar.setItem(row, col, cell)
+
+    # ── EXPORTAR DEPARTAMENTOS ───────────────────────────────────────────────
+    def _exportar_dep_excel(self):
+        from datetime import date as _date
+        try:
+            import openpyxl
+            from openpyxl.styles import Font, PatternFill, Alignment
+        except ImportError:
+            QMessageBox.critical(self, "Error", "Librería openpyxl no disponible.")
+            return
+        if self.dep_tabla.rowCount() == 0:
+            QMessageBox.warning(self, "Sin datos", "No hay datos para exportar. Realizá una búsqueda primero.")
+            return
+        nombre_def = f"JuanaCash_Departamentos_{_date.today().strftime('%Y%m%d')}.xlsx"
+        escritorio = os.path.join(os.path.expanduser("~"), "Desktop")
+        ruta, _ = QFileDialog.getSaveFileName(self, "Guardar Excel", os.path.join(escritorio, nombre_def), "Excel (*.xlsx)")
+        if not ruta:
+            return
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "Departamentos"
+        hdr_fill = PatternFill("solid", fgColor="1a1a2e")
+        hdr_font = Font(bold=True, color="FFFFFF")
+        headers = ["Fecha", "Carnicería", "Fiambrería", "Total día"]
+        for c, h in enumerate(headers, 1):
+            cell = ws.cell(1, c, h)
+            cell.font = hdr_font
+            cell.fill = hdr_fill
+            cell.alignment = Alignment(horizontal="center")
+        for row in range(self.dep_tabla.rowCount()):
+            for col in range(self.dep_tabla.columnCount()):
+                item = self.dep_tabla.item(row, col)
+                val = item.text() if item else ""
+                ws.cell(row + 2, col + 1, val)
+        for col in ws.columns:
+            ws.column_dimensions[col[0].column_letter].width = 18
+        ws.append([])
+        ws.append(["TOTALES", self.dep_lbl_carne_tot.text(), self.dep_lbl_fiamb_tot.text(), self.dep_lbl_total.text()])
+        try:
+            wb.save(ruta)
+            QMessageBox.information(self, "Excel generado", f"Guardado en:\n{ruta}")
+        except Exception as e:
+            QMessageBox.critical(self, "Error", str(e))
+
+    def _exportar_dep_pdf(self):
+        from datetime import date as _date
+        try:
+            from reportlab.lib.pagesizes import A4
+            from reportlab.lib import colors as _c
+            from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph
+            from reportlab.lib.styles import ParagraphStyle
+            from reportlab.lib.units import cm
+        except ImportError:
+            QMessageBox.critical(self, "Error", "Librería reportlab no disponible.")
+            return
+        if self.dep_tabla.rowCount() == 0:
+            QMessageBox.warning(self, "Sin datos", "No hay datos para exportar. Realizá una búsqueda primero.")
+            return
+        nombre_def = f"JuanaCash_Departamentos_{_date.today().strftime('%Y%m%d')}.pdf"
+        escritorio = os.path.join(os.path.expanduser("~"), "Desktop")
+        ruta, _ = QFileDialog.getSaveFileName(self, "Guardar PDF", os.path.join(escritorio, nombre_def), "PDF (*.pdf)")
+        if not ruta:
+            return
+        doc = SimpleDocTemplate(ruta, pagesize=A4, leftMargin=1.5*cm, rightMargin=1.5*cm, topMargin=2*cm, bottomMargin=2*cm)
+        _DARK = _c.HexColor("#1a1a2e"); _WHITE = _c.white; _ROJO = _c.HexColor("#e74c3c")
+        t_tit = ParagraphStyle("t", fontSize=18, fontName="Helvetica-Bold", textColor=_ROJO, spaceAfter=4)
+        t_sub = ParagraphStyle("s", fontSize=10, fontName="Helvetica", textColor=_c.HexColor("#555555"), spaceAfter=14)
+        desde = self.dep_desde.date().toString("dd/MM/yyyy")
+        hasta = self.dep_hasta.date().toString("dd/MM/yyyy")
+        story = [
+            Paragraph("JUANA CASH — DEPARTAMENTOS", t_tit),
+            Paragraph(f"{desde} al {hasta}  |  Generado: {_date.today().strftime('%d/%m/%Y')}", t_sub),
+        ]
+        tabla_data = [["Fecha", "Carnicería", "Fiambrería", "Total día"]]
+        for row in range(self.dep_tabla.rowCount()):
+            fila = [self.dep_tabla.item(row, c).text() if self.dep_tabla.item(row, c) else "" for c in range(4)]
+            tabla_data.append(fila)
+        tabla_data.append(["TOTALES", self.dep_lbl_carne_tot.text(), self.dep_lbl_fiamb_tot.text(), self.dep_lbl_total.text()])
+        tbl = Table(tabla_data, colWidths=[4*cm, 4.5*cm, 4.5*cm, 4*cm])
+        tbl.setStyle(TableStyle([
+            ("BACKGROUND", (0,0), (-1,0), _DARK), ("TEXTCOLOR", (0,0), (-1,0), _WHITE),
+            ("FONTNAME", (0,0), (-1,0), "Helvetica-Bold"), ("FONTSIZE", (0,0), (-1,-1), 9),
+            ("ROWBACKGROUNDS", (0,1), (-1,-2), [_c.white, _c.HexColor("#f8f8f8")]),
+            ("BACKGROUND", (0,-1), (-1,-1), _c.HexColor("#e8f5e9")),
+            ("FONTNAME", (0,-1), (-1,-1), "Helvetica-Bold"),
+            ("ALIGN", (1,0), (-1,-1), "RIGHT"), ("ALIGN", (0,0), (0,-1), "LEFT"),
+            ("BOX", (0,0), (-1,-1), 0.5, _c.HexColor("#cccccc")),
+            ("INNERGRID", (0,0), (-1,-1), 0.3, _c.HexColor("#dddddd")),
+            ("TOPPADDING", (0,0), (-1,-1), 6), ("BOTTOMPADDING", (0,0), (-1,-1), 6),
+        ]))
+        story.append(tbl)
+        try:
+            doc.build(story)
+            QMessageBox.information(self, "PDF generado", f"Guardado en:\n{ruta}")
+        except Exception as e:
+            QMessageBox.critical(self, "Error al generar PDF", str(e))
+
+    # ── EXPORTAR TURNOS ──────────────────────────────────────────────────────
+    def _exportar_turn_excel(self):
+        from datetime import date as _date
+        try:
+            import openpyxl
+            from openpyxl.styles import Font, PatternFill, Alignment
+        except ImportError:
+            QMessageBox.critical(self, "Error", "Librería openpyxl no disponible.")
+            return
+        if self.tabla_turnos.rowCount() == 0:
+            QMessageBox.warning(self, "Sin datos", "No hay datos para exportar. Realizá una búsqueda primero.")
+            return
+        nombre_def = f"JuanaCash_Turnos_{_date.today().strftime('%Y%m%d')}.xlsx"
+        escritorio = os.path.join(os.path.expanduser("~"), "Desktop")
+        ruta, _ = QFileDialog.getSaveFileName(self, "Guardar Excel", os.path.join(escritorio, nombre_def), "Excel (*.xlsx)")
+        if not ruta:
+            return
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "Turnos"
+        hdr_fill = PatternFill("solid", fgColor="1a1a2e")
+        hdr_font = Font(bold=True, color="FFFFFF")
+        col_count = self.tabla_turnos.columnCount()
+        for c in range(col_count):
+            hdr_item = self.tabla_turnos.horizontalHeaderItem(c)
+            cell = ws.cell(1, c + 1, hdr_item.text() if hdr_item else "")
+            cell.font = hdr_font
+            cell.fill = hdr_fill
+            cell.alignment = Alignment(horizontal="center")
+        for row in range(self.tabla_turnos.rowCount()):
+            for col in range(col_count):
+                item = self.tabla_turnos.item(row, col)
+                val = item.text() if item else ""
+                ws.cell(row + 2, col + 1, val)
+        for col in ws.columns:
+            ws.column_dimensions[col[0].column_letter].width = 16
+        ws.append([])
+        ws.append(["TOTALES", "", "", "", self.turn_card_man[1].text(), self.turn_card_tard[1].text(), self.turn_card_tot[1].text()])
+        try:
+            wb.save(ruta)
+            QMessageBox.information(self, "Excel generado", f"Guardado en:\n{ruta}")
+        except Exception as e:
+            QMessageBox.critical(self, "Error", str(e))
+
+    def _exportar_turn_pdf(self):
+        from datetime import date as _date
+        try:
+            from reportlab.lib.pagesizes import A4, landscape
+            from reportlab.lib import colors as _c
+            from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph
+            from reportlab.lib.styles import ParagraphStyle
+            from reportlab.lib.units import cm
+        except ImportError:
+            QMessageBox.critical(self, "Error", "Librería reportlab no disponible.")
+            return
+        if self.tabla_turnos.rowCount() == 0:
+            QMessageBox.warning(self, "Sin datos", "No hay datos para exportar. Realizá una búsqueda primero.")
+            return
+        nombre_def = f"JuanaCash_Turnos_{_date.today().strftime('%Y%m%d')}.pdf"
+        escritorio = os.path.join(os.path.expanduser("~"), "Desktop")
+        ruta, _ = QFileDialog.getSaveFileName(self, "Guardar PDF", os.path.join(escritorio, nombre_def), "PDF (*.pdf)")
+        if not ruta:
+            return
+        doc = SimpleDocTemplate(ruta, pagesize=landscape(A4), leftMargin=1.5*cm, rightMargin=1.5*cm, topMargin=2*cm, bottomMargin=2*cm)
+        _DARK = _c.HexColor("#1a1a2e"); _WHITE = _c.white; _AMARILLO = _c.HexColor("#e94560")
+        t_tit = ParagraphStyle("t", fontSize=16, fontName="Helvetica-Bold", textColor=_AMARILLO, spaceAfter=4)
+        t_sub = ParagraphStyle("s", fontSize=9, fontName="Helvetica", textColor=_c.HexColor("#555555"), spaceAfter=12)
+        desde = self.turn_desde.date().toString("dd/MM/yyyy")
+        hasta = self.turn_hasta.date().toString("dd/MM/yyyy")
+        story = [
+            Paragraph("JUANA CASH — VENTAS POR TURNO", t_tit),
+            Paragraph(f"{desde} al {hasta}  |  Generado: {_date.today().strftime('%d/%m/%Y')}", t_sub),
+        ]
+        col_count = self.tabla_turnos.columnCount()
+        headers = [self.tabla_turnos.horizontalHeaderItem(c).text() if self.tabla_turnos.horizontalHeaderItem(c) else "" for c in range(col_count)]
+        tabla_data = [headers]
+        for row in range(self.tabla_turnos.rowCount()):
+            fila = [self.tabla_turnos.item(row, c).text() if self.tabla_turnos.item(row, c) else "" for c in range(col_count)]
+            tabla_data.append(fila)
+        tbl = Table(tabla_data, colWidths=[22*cm / col_count] * col_count)
+        tbl.setStyle(TableStyle([
+            ("BACKGROUND", (0,0), (-1,0), _DARK), ("TEXTCOLOR", (0,0), (-1,0), _WHITE),
+            ("FONTNAME", (0,0), (-1,0), "Helvetica-Bold"), ("FONTSIZE", (0,0), (-1,-1), 8),
+            ("ROWBACKGROUNDS", (0,1), (-1,-1), [_c.white, _c.HexColor("#f8f8f8")]),
+            ("ALIGN", (0,0), (-1,-1), "CENTER"),
+            ("BOX", (0,0), (-1,-1), 0.5, _c.HexColor("#cccccc")),
+            ("INNERGRID", (0,0), (-1,-1), 0.3, _c.HexColor("#dddddd")),
+            ("TOPPADDING", (0,0), (-1,-1), 5), ("BOTTOMPADDING", (0,0), (-1,-1), 5),
+        ]))
+        story.append(tbl)
+        try:
+            doc.build(story)
+            QMessageBox.information(self, "PDF generado", f"Guardado en:\n{ruta}")
+        except Exception as e:
+            QMessageBox.critical(self, "Error al generar PDF", str(e))
+
+    # ── EXPORTAR BUSCAR PRODUCTO ─────────────────────────────────────────────
+    def _exportar_buscar_excel(self):
+        from datetime import date as _date
+        try:
+            import openpyxl
+            from openpyxl.styles import Font, PatternFill, Alignment
+        except ImportError:
+            QMessageBox.critical(self, "Error", "Librería openpyxl no disponible.")
+            return
+        if self.tabla_buscar.rowCount() == 0:
+            QMessageBox.warning(self, "Sin datos", "No hay datos para exportar. Realizá una búsqueda primero.")
+            return
+        nombre = self.buscar_prod_input.text().strip().replace(" ", "_") or "producto"
+        nombre_def = f"JuanaCash_Buscar_{nombre}_{_date.today().strftime('%Y%m%d')}.xlsx"
+        escritorio = os.path.join(os.path.expanduser("~"), "Desktop")
+        ruta, _ = QFileDialog.getSaveFileName(self, "Guardar Excel", os.path.join(escritorio, nombre_def), "Excel (*.xlsx)")
+        if not ruta:
+            return
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "Buscar Producto"
+        hdr_fill = PatternFill("solid", fgColor="1a1a2e")
+        hdr_font = Font(bold=True, color="FFFFFF")
+        headers = ["Producto", "Fecha", "Hora", "Ticket", "Cajera", "Cant.", "Total $"]
+        for c, h in enumerate(headers, 1):
+            cell = ws.cell(1, c, h)
+            cell.font = hdr_font
+            cell.fill = hdr_fill
+            cell.alignment = Alignment(horizontal="center")
+        for row in range(self.tabla_buscar.rowCount()):
+            for col in range(self.tabla_buscar.columnCount()):
+                item = self.tabla_buscar.item(row, col)
+                ws.cell(row + 2, col + 1, item.text() if item else "")
+        widths = [30, 12, 10, 10, 18, 8, 14]
+        for i, w in enumerate(widths, 1):
+            ws.column_dimensions[openpyxl.utils.get_column_letter(i)].width = w
+        ws.append([])
+        ws.append(["", "", "", "", "", "", self.buscar_prod_lbl.text()])
+        try:
+            wb.save(ruta)
+            QMessageBox.information(self, "Excel generado", f"Guardado en:\n{ruta}")
+        except Exception as e:
+            QMessageBox.critical(self, "Error", str(e))
+
+    def _exportar_buscar_pdf(self):
+        from datetime import date as _date
+        try:
+            from reportlab.lib.pagesizes import A4, landscape
+            from reportlab.lib import colors as _c
+            from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph
+            from reportlab.lib.styles import ParagraphStyle
+            from reportlab.lib.units import cm
+        except ImportError:
+            QMessageBox.critical(self, "Error", "Librería reportlab no disponible.")
+            return
+        if self.tabla_buscar.rowCount() == 0:
+            QMessageBox.warning(self, "Sin datos", "No hay datos para exportar. Realizá una búsqueda primero.")
+            return
+        nombre = self.buscar_prod_input.text().strip().replace(" ", "_") or "producto"
+        nombre_def = f"JuanaCash_Buscar_{nombre}_{_date.today().strftime('%Y%m%d')}.pdf"
+        escritorio = os.path.join(os.path.expanduser("~"), "Desktop")
+        ruta, _ = QFileDialog.getSaveFileName(self, "Guardar PDF", os.path.join(escritorio, nombre_def), "PDF (*.pdf)")
+        if not ruta:
+            return
+        doc = SimpleDocTemplate(ruta, pagesize=landscape(A4), leftMargin=1.5*cm, rightMargin=1.5*cm, topMargin=2*cm, bottomMargin=2*cm)
+        _DARK = _c.HexColor("#1a1a2e"); _WHITE = _c.white; _ROJO = _c.HexColor("#e94560")
+        t_tit = ParagraphStyle("t", fontSize=16, fontName="Helvetica-Bold", textColor=_ROJO, spaceAfter=4)
+        t_sub = ParagraphStyle("s", fontSize=9, fontName="Helvetica", textColor=_c.HexColor("#555555"), spaceAfter=12)
+        prod_txt = self.buscar_prod_input.text().strip() or "producto"
+        story = [
+            Paragraph(f"JUANA CASH — BÚSQUEDA: {prod_txt.upper()}", t_tit),
+            Paragraph(f"{self.buscar_prod_lbl.text()}  |  Generado: {_date.today().strftime('%d/%m/%Y')}", t_sub),
+        ]
+        headers = ["Producto", "Fecha", "Hora", "Ticket", "Cajera", "Cant.", "Total $"]
+        tabla_data = [headers]
+        for row in range(self.tabla_buscar.rowCount()):
+            fila = [self.tabla_buscar.item(row, c).text() if self.tabla_buscar.item(row, c) else "" for c in range(7)]
+            tabla_data.append(fila)
+        col_ws = [7*cm, 3*cm, 2.5*cm, 2.5*cm, 5*cm, 2*cm, 3*cm]
+        tbl = Table(tabla_data, colWidths=col_ws)
+        tbl.setStyle(TableStyle([
+            ("BACKGROUND", (0,0), (-1,0), _DARK), ("TEXTCOLOR", (0,0), (-1,0), _WHITE),
+            ("FONTNAME", (0,0), (-1,0), "Helvetica-Bold"), ("FONTSIZE", (0,0), (-1,-1), 8),
+            ("ROWBACKGROUNDS", (0,1), (-1,-1), [_c.white, _c.HexColor("#f8f8f8")]),
+            ("ALIGN", (1,0), (-1,-1), "CENTER"), ("ALIGN", (0,0), (0,-1), "LEFT"),
+            ("BOX", (0,0), (-1,-1), 0.5, _c.HexColor("#cccccc")),
+            ("INNERGRID", (0,0), (-1,-1), 0.3, _c.HexColor("#dddddd")),
+            ("TOPPADDING", (0,0), (-1,-1), 5), ("BOTTOMPADDING", (0,0), (-1,-1), 5),
+        ]))
+        story.append(tbl)
+        try:
+            doc.build(story)
+            QMessageBox.information(self, "PDF generado", f"Guardado en:\n{ruta}")
+        except Exception as e:
+            QMessageBox.critical(self, "Error al generar PDF", str(e))
+
+    # ── WHATSAPP ─────────────────────────────────────────────────────────────
+    def _wa_enviar_archivo(self, generar_pdf_func, nombre_sugerido, caption):
+        from PyQt6.QtWidgets import QInputDialog
+        telefono, ok = QInputDialog.getText(
+            self, "Enviar por WhatsApp",
+            "Número de teléfono (ej: 1155550000):",
+        )
+        if not ok or not telefono.strip():
+            return
+        telefono = telefono.strip()
+        import tempfile
+        tmp = os.path.join(tempfile.gettempdir(), nombre_sugerido)
+        try:
+            generar_pdf_func(tmp)
+        except Exception as e:
+            QMessageBox.critical(self, "Error", f"No se pudo generar el archivo:\n{e}")
+            return
+        try:
+            r = requests.post(
+                "http://127.0.0.1:3001/send-file",
+                json={"phone": telefono, "filepath": tmp, "caption": caption},
+                timeout=20
+            )
+            data = r.json()
+            if data.get("ok"):
+                QMessageBox.information(self, "Enviado", f"Archivo enviado a {telefono} ✓")
+            else:
+                QMessageBox.warning(self, "Error WhatsApp", data.get("error", "Error desconocido"))
+        except Exception as e:
+            QMessageBox.critical(self, "Error", f"No se pudo conectar al servidor WhatsApp:\n{e}")
+        finally:
+            try:
+                os.remove(tmp)
+            except Exception:
+                pass
+
+    def _enviar_dep_whatsapp(self):
+        from datetime import date as _date
+        if self.dep_tabla.rowCount() == 0:
+            QMessageBox.warning(self, "Sin datos", "No hay datos. Realizá una búsqueda primero.")
+            return
+        desde = self.dep_desde.date().toString("dd/MM/yyyy")
+        hasta = self.dep_hasta.date().toString("dd/MM/yyyy")
+        caption = f"Departamentos {desde} al {hasta}\nCarnicería: {self.dep_lbl_carne_tot.text()} | Fiambrería: {self.dep_lbl_fiamb_tot.text()} | Total: {self.dep_lbl_total.text()}"
+        nombre = f"Dep_{_date.today().strftime('%Y%m%d')}.pdf"
+        def _gen(ruta):
+            self._exportar_dep_pdf_a(ruta)
+        self._wa_enviar_archivo(_gen, nombre, caption)
+
+    def _exportar_dep_pdf_a(self, ruta):
+        from datetime import date as _date
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib import colors as _c
+        from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph
+        from reportlab.lib.styles import ParagraphStyle
+        from reportlab.lib.units import cm
+        doc = SimpleDocTemplate(ruta, pagesize=A4, leftMargin=1.5*cm, rightMargin=1.5*cm, topMargin=2*cm, bottomMargin=2*cm)
+        _DARK = _c.HexColor("#1a1a2e"); _WHITE = _c.white; _ROJO = _c.HexColor("#e74c3c")
+        t_tit = ParagraphStyle("t", fontSize=18, fontName="Helvetica-Bold", textColor=_ROJO, spaceAfter=4)
+        t_sub = ParagraphStyle("s", fontSize=10, fontName="Helvetica", textColor=_c.HexColor("#555555"), spaceAfter=14)
+        desde = self.dep_desde.date().toString("dd/MM/yyyy")
+        hasta = self.dep_hasta.date().toString("dd/MM/yyyy")
+        story = [
+            Paragraph("JUANA CASH — DEPARTAMENTOS", t_tit),
+            Paragraph(f"{desde} al {hasta}  |  Generado: {_date.today().strftime('%d/%m/%Y')}", t_sub),
+        ]
+        tabla_data = [["Fecha", "Carnicería", "Fiambrería", "Total día"]]
+        for row in range(self.dep_tabla.rowCount()):
+            fila = [self.dep_tabla.item(row, c).text() if self.dep_tabla.item(row, c) else "" for c in range(4)]
+            tabla_data.append(fila)
+        tabla_data.append(["TOTALES", self.dep_lbl_carne_tot.text(), self.dep_lbl_fiamb_tot.text(), self.dep_lbl_total.text()])
+        tbl = Table(tabla_data, colWidths=[4*cm, 4.5*cm, 4.5*cm, 4*cm])
+        tbl.setStyle(TableStyle([
+            ("BACKGROUND",(0,0),(-1,0),_DARK),("TEXTCOLOR",(0,0),(-1,0),_WHITE),
+            ("FONTNAME",(0,0),(-1,0),"Helvetica-Bold"),("FONTSIZE",(0,0),(-1,-1),9),
+            ("ROWBACKGROUNDS",(0,1),(-1,-2),[_c.white,_c.HexColor("#f8f8f8")]),
+            ("BACKGROUND",(0,-1),(-1,-1),_c.HexColor("#e8f5e9")),
+            ("FONTNAME",(0,-1),(-1,-1),"Helvetica-Bold"),
+            ("ALIGN",(1,0),(-1,-1),"RIGHT"),("ALIGN",(0,0),(0,-1),"LEFT"),
+            ("BOX",(0,0),(-1,-1),0.5,_c.HexColor("#cccccc")),
+            ("INNERGRID",(0,0),(-1,-1),0.3,_c.HexColor("#dddddd")),
+            ("TOPPADDING",(0,0),(-1,-1),6),("BOTTOMPADDING",(0,0),(-1,-1),6),
+        ]))
+        story.append(tbl)
+        doc.build(story)
+
+    def _enviar_turn_whatsapp(self):
+        from datetime import date as _date
+        if self.tabla_turnos.rowCount() == 0:
+            QMessageBox.warning(self, "Sin datos", "No hay datos. Realizá una búsqueda primero.")
+            return
+        desde = self.turn_desde.date().toString("dd/MM/yyyy")
+        hasta = self.turn_hasta.date().toString("dd/MM/yyyy")
+        caption = f"Turnos {desde} al {hasta}\nMañana: {self.turn_card_man[1].text()} | Tarde: {self.turn_card_tard[1].text()} | Total: {self.turn_card_tot[1].text()}"
+        nombre = f"Turnos_{_date.today().strftime('%Y%m%d')}.pdf"
+        def _gen(ruta):
+            self._exportar_turn_pdf_a(ruta)
+        self._wa_enviar_archivo(_gen, nombre, caption)
+
+    def _exportar_turn_pdf_a(self, ruta):
+        from datetime import date as _date
+        from reportlab.lib.pagesizes import A4, landscape
+        from reportlab.lib import colors as _c
+        from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph
+        from reportlab.lib.styles import ParagraphStyle
+        from reportlab.lib.units import cm
+        doc = SimpleDocTemplate(ruta, pagesize=landscape(A4), leftMargin=1.5*cm, rightMargin=1.5*cm, topMargin=2*cm, bottomMargin=2*cm)
+        _DARK = _c.HexColor("#1a1a2e"); _WHITE = _c.white; _ROJO = _c.HexColor("#e94560")
+        t_tit = ParagraphStyle("t", fontSize=16, fontName="Helvetica-Bold", textColor=_ROJO, spaceAfter=4)
+        t_sub = ParagraphStyle("s", fontSize=9, fontName="Helvetica", textColor=_c.HexColor("#555555"), spaceAfter=12)
+        desde = self.turn_desde.date().toString("dd/MM/yyyy")
+        hasta = self.turn_hasta.date().toString("dd/MM/yyyy")
+        story = [
+            Paragraph("JUANA CASH — VENTAS POR TURNO", t_tit),
+            Paragraph(f"{desde} al {hasta}  |  Generado: {_date.today().strftime('%d/%m/%Y')}", t_sub),
+        ]
+        col_count = self.tabla_turnos.columnCount()
+        headers = [self.tabla_turnos.horizontalHeaderItem(c).text() if self.tabla_turnos.horizontalHeaderItem(c) else "" for c in range(col_count)]
+        tabla_data = [headers]
+        for row in range(self.tabla_turnos.rowCount()):
+            fila = [self.tabla_turnos.item(row, c).text() if self.tabla_turnos.item(row, c) else "" for c in range(col_count)]
+            tabla_data.append(fila)
+        tbl = Table(tabla_data, colWidths=[22*cm / col_count] * col_count)
+        tbl.setStyle(TableStyle([
+            ("BACKGROUND",(0,0),(-1,0),_DARK),("TEXTCOLOR",(0,0),(-1,0),_WHITE),
+            ("FONTNAME",(0,0),(-1,0),"Helvetica-Bold"),("FONTSIZE",(0,0),(-1,-1),8),
+            ("ROWBACKGROUNDS",(0,1),(-1,-1),[_c.white,_c.HexColor("#f8f8f8")]),
+            ("ALIGN",(0,0),(-1,-1),"CENTER"),
+            ("BOX",(0,0),(-1,-1),0.5,_c.HexColor("#cccccc")),
+            ("INNERGRID",(0,0),(-1,-1),0.3,_c.HexColor("#dddddd")),
+            ("TOPPADDING",(0,0),(-1,-1),5),("BOTTOMPADDING",(0,0),(-1,-1),5),
+        ]))
+        story.append(tbl)
+        doc.build(story)
+
+    def _enviar_buscar_whatsapp(self):
+        from datetime import date as _date
+        if self.tabla_buscar.rowCount() == 0:
+            QMessageBox.warning(self, "Sin datos", "No hay datos. Realizá una búsqueda primero.")
+            return
+        prod_txt = self.buscar_prod_input.text().strip() or "producto"
+        caption = f"Búsqueda: {prod_txt}\n{self.buscar_prod_lbl.text()}"
+        nombre = f"Buscar_{prod_txt.replace(' ','_')}_{_date.today().strftime('%Y%m%d')}.pdf"
+        def _gen(ruta):
+            self._exportar_buscar_pdf_a(ruta)
+        self._wa_enviar_archivo(_gen, nombre, caption)
+
+    def _exportar_buscar_pdf_a(self, ruta):
+        from datetime import date as _date
+        from reportlab.lib.pagesizes import A4, landscape
+        from reportlab.lib import colors as _c
+        from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph
+        from reportlab.lib.styles import ParagraphStyle
+        from reportlab.lib.units import cm
+        doc = SimpleDocTemplate(ruta, pagesize=landscape(A4), leftMargin=1.5*cm, rightMargin=1.5*cm, topMargin=2*cm, bottomMargin=2*cm)
+        _DARK = _c.HexColor("#1a1a2e"); _WHITE = _c.white; _ROJO = _c.HexColor("#e94560")
+        t_tit = ParagraphStyle("t", fontSize=16, fontName="Helvetica-Bold", textColor=_ROJO, spaceAfter=4)
+        t_sub = ParagraphStyle("s", fontSize=9, fontName="Helvetica", textColor=_c.HexColor("#555555"), spaceAfter=12)
+        prod_txt = self.buscar_prod_input.text().strip() or "producto"
+        story = [
+            Paragraph(f"JUANA CASH — BÚSQUEDA: {prod_txt.upper()}", t_tit),
+            Paragraph(f"{self.buscar_prod_lbl.text()}  |  Generado: {_date.today().strftime('%d/%m/%Y')}", t_sub),
+        ]
+        headers = ["Producto", "Fecha", "Hora", "Ticket", "Cajera", "Cant.", "Total $"]
+        tabla_data = [headers]
+        for row in range(self.tabla_buscar.rowCount()):
+            fila = [self.tabla_buscar.item(row, c).text() if self.tabla_buscar.item(row, c) else "" for c in range(7)]
+            tabla_data.append(fila)
+        col_ws = [7*cm, 3*cm, 2.5*cm, 2.5*cm, 5*cm, 2*cm, 3*cm]
+        tbl = Table(tabla_data, colWidths=col_ws)
+        tbl.setStyle(TableStyle([
+            ("BACKGROUND",(0,0),(-1,0),_DARK),("TEXTCOLOR",(0,0),(-1,0),_WHITE),
+            ("FONTNAME",(0,0),(-1,0),"Helvetica-Bold"),("FONTSIZE",(0,0),(-1,-1),8),
+            ("ROWBACKGROUNDS",(0,1),(-1,-1),[_c.white,_c.HexColor("#f8f8f8")]),
+            ("ALIGN",(1,0),(-1,-1),"CENTER"),("ALIGN",(0,0),(0,-1),"LEFT"),
+            ("BOX",(0,0),(-1,-1),0.5,_c.HexColor("#cccccc")),
+            ("INNERGRID",(0,0),(-1,-1),0.3,_c.HexColor("#dddddd")),
+            ("TOPPADDING",(0,0),(-1,-1),5),("BOTTOMPADDING",(0,0),(-1,-1),5),
+        ]))
+        story.append(tbl)
+        doc.build(story)
 
     def showEvent(self, event):
         super().showEvent(event)
