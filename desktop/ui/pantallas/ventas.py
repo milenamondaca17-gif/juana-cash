@@ -1624,6 +1624,14 @@ class VentasScreen(QWidget):
                 })
                 _guardar_evento({"tipo": "modificacion", "producto": item["nombre"],
                     "precio_original": precio_original, "precio_nuevo": dialog.nuevo_precio})
+                cajera = self.usuario.get("nombre", "Desconocida") if self.usuario else "Desconocida"
+                _nombre = item["nombre"]; _orig = precio_original; _nuevo = dialog.nuevo_precio
+                threading.Thread(target=lambda: requests.post(
+                    "http://127.0.0.1:3001/alerta-precio",
+                    json={"cajera": cajera, "producto": _nombre,
+                          "precio_original": _orig, "precio_nuevo": _nuevo},
+                    timeout=10
+                ), daemon=True).start()
             item["precio_unitario"] = dialog.nuevo_precio
             item["cantidad"] = dialog.nueva_cantidad
             item["subtotal"] = dialog.nuevo_precio * dialog.nueva_cantidad

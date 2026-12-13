@@ -535,11 +535,21 @@ class ProductosScreen(QWidget):
         dialog = ProductoDialog(self, producto)
         if dialog.exec():
             datos = dialog.get_datos()
+            precio_original = float(producto.get("precio_venta") or 0)
+            precio_nuevo = datos["precio_venta"]
             try:
                 r = requests.put(f"{API_URL}/productos/{producto['id']}", json=datos, timeout=5)
                 if r.status_code == 200:
                     self.producto_guardado.emit()
                     self.input_buscar.setText(datos["nombre"])
+                    if precio_nuevo != precio_original:
+                        _nom = datos["nombre"]; _orig = precio_original; _nuevo = precio_nuevo
+                        threading.Thread(target=lambda: requests.post(
+                            "http://127.0.0.1:3001/alerta-precio",
+                            json={"cajera": "Panel productos", "producto": _nom,
+                                  "precio_original": _orig, "precio_nuevo": _nuevo},
+                            timeout=10
+                        ), daemon=True).start()
                 else:
                     QMessageBox.critical(self, "Error", "No se pudo actualizar")
             except Exception:

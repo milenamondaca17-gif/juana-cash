@@ -1,8 +1,8 @@
 {
-  "version": "4.10.76",
-  "desktop_version": "4.10.76",
+  "version": "4.10.77",
+  "desktop_version": "4.10.77",
   "apk_version": "4.3.1",
-  "installer_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.10.76/JuanaCash_Setup.exe",
+  "installer_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.10.77/JuanaCash_Setup.exe",
   "apk_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.3.1-apk/JuanaCash.apk",
-  "notas": "v4.10.76 - Fix WhatsApp: envio de archivo por base64 sin ruta local"
+  "notas": "v4.10.77 - Alerta WhatsApp a duenos cuando se modifica precio en venta o en productos"
 }
