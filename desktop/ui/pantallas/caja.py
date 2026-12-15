@@ -2308,6 +2308,15 @@ class CajaScreen(QWidget):
                         requests.post(f"{API_URL}/sesiones/registrar", json={"usuario_id": self.usuario_id, "nombre_cajero": self.nombre_cajero, "accion": "ANULACION", "detalle": f"Ticket #{numero} — Motivo: {motivo}"}, timeout=3)
                     except Exception:
                         pass
+                    _cajero = self.nombre_cajero or "Desconocido"
+                    _mot = motivo
+                    _num = numero
+                    _total = float(r.json().get("total", 0))
+                    threading.Thread(target=lambda: requests.post(
+                        "http://127.0.0.1:3001/alerta-anulacion",
+                        json={"cajero": _cajero, "ticket": _num, "motivo": _mot, "total": _total},
+                        timeout=10
+                    ), daemon=True).start()
                     QMessageBox.information(self, "✅", f"Ticket #{numero} anulado correctamente")
                     self.actualizar_ventas()
                 elif r.status_code == 401:

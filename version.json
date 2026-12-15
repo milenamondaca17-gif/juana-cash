@@ -1,8 +1,8 @@
 {
-  "version": "4.10.82",
-  "desktop_version": "4.10.82",
+  "version": "4.10.83",
+  "desktop_version": "4.10.83",
   "apk_version": "4.3.1",
-  "installer_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.10.82/JuanaCash_Setup.exe",
+  "installer_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.10.83/JuanaCash_Setup.exe",
   "apk_url": "https://github.com/milenamondaca17-gif/juana-cash/releases/download/v4.3.1-apk/JuanaCash.apk",
-  "notas": "v4.10.82 - Fix cierre caja con cobros fiado: no cierra si no se pueden cargar los cobros"
+  "notas": "v4.10.83 - Alerta WhatsApp cuando se anula una venta"
 }

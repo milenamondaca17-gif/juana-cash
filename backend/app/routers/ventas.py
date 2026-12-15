@@ -348,7 +348,8 @@ def anular_venta(id: int, datos: AnularVentaSchema, db: Session = Depends(get_db
 
     return {
         "mensaje": f"Venta {venta.numero} anulada correctamente",
-        "motivo": datos.motivo
+        "motivo": datos.motivo,
+        "total": float(venta.total or 0)
     }
 
 

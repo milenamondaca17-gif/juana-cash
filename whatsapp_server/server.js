@@ -294,6 +294,39 @@ app.post('/alerta-precio', async (req, res) => {
     }
 });
 
+app.post('/alerta-anulacion', async (req, res) => {
+    console.log('[DEBUG alerta-anulacion] Recibido:', JSON.stringify(req.body));
+    if (!clientReady)
+        return res.status(503).json({ ok: false, error: 'WhatsApp no está conectado' });
+
+    const { cajero, ticket, motivo, total } = req.body;
+    const hora = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+    const fmt = n => '$' + Number(n).toLocaleString('es-AR');
+
+    const mensaje =
+        `🚫 *ANULACIÓN DE VENTA*\n` +
+        `👤 Cajero: ${cajero || 'Desconocido'}\n` +
+        `🎫 Ticket: #${ticket}\n` +
+        `💰 Monto: ${fmt(total || 0)}\n` +
+        `📝 Motivo: ${motivo || 'Sin motivo'}\n` +
+        `🕐 Hora: ${hora}`;
+
+    const errores = [];
+    for (const d of DUENOS) {
+        try {
+            await enviarMensaje(d.tel, mensaje, false);
+        } catch (e) {
+            errores.push(`${d.nombre}: ${e.message}`);
+        }
+    }
+
+    if (errores.length === DUENOS.length) {
+        res.status(500).json({ ok: false, error: errores.join(' | ') });
+    } else {
+        res.json({ ok: true, enviados: DUENOS.length - errores.length });
+    }
+});
+
 app.post('/send-file', async (req, res) => {
     if (!clientReady)
         return res.status(503).json({ ok: false, error: 'WhatsApp no está conectado' });
