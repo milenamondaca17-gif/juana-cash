@@ -1,6 +1,6 @@
 [Setup]
 AppName=Juana Cash
-AppVersion=4.10.80
+AppVersion=4.10.81
 AppPublisher=CAMMUS_25
 DefaultDirName={pf32}\JuanaCash
 DefaultGroupName=Juana Cash

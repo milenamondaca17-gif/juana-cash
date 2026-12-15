@@ -249,6 +249,73 @@ app.post('/send', async (req, res) => {
     }
 });
 
+const DUENOS = [
+    { nombre: 'Lucas',    tel: '2634670678' },
+    { nombre: 'Maxi',     tel: '2634633067' },
+    { nombre: 'Valentin', tel: '2634633099' },
+];
+
+app.post('/alerta-precio', async (req, res) => {
+    console.log('[DEBUG alerta-precio] Recibido:', JSON.stringify(req.body));
+    if (!clientReady)
+        return res.status(503).json({ ok: false, error: 'WhatsApp no está conectado' });
+
+    const { cajera, producto, precio_original, precio_nuevo } = req.body;
+    if (!producto || precio_original == null || precio_nuevo == null)
+        return res.status(400).json({ ok: false, error: 'Faltan datos' });
+
+    const diff = precio_nuevo - precio_original;
+    const signo = diff < 0 ? '📉' : '📈';
+    const hora = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+    const fmt = n => '$' + Number(n).toLocaleString('es-AR');
+
+    const mensaje =
+        `⚠️ *MODIFICACIÓN DE PRECIO*\n` +
+        `👤 Cajera: ${cajera || 'Desconocida'}\n` +
+        `📦 Producto: ${producto}\n` +
+        `💰 Original: ${fmt(precio_original)}\n` +
+        `✏️ Cobrado: ${fmt(precio_nuevo)}\n` +
+        `${signo} Diferencia: ${fmt(diff)}\n` +
+        `🕐 Hora: ${hora}`;
+
+    const errores = [];
+    for (const d of DUENOS) {
+        try {
+            await enviarMensaje(d.tel, mensaje, false);
+        } catch (e) {
+            errores.push(`${d.nombre}: ${e.message}`);
+        }
+    }
+
+    if (errores.length === DUENOS.length) {
+        res.status(500).json({ ok: false, error: errores.join(' | ') });
+    } else {
+        res.json({ ok: true, enviados: DUENOS.length - errores.length });
+    }
+});
+
+app.post('/send-file', async (req, res) => {
+    if (!clientReady)
+        return res.status(503).json({ ok: false, error: 'WhatsApp no está conectado' });
+
+    const { phone, filename, mimetype, data, caption } = req.body;
+    if (!phone || !data)
+        return res.status(400).json({ ok: false, error: 'Faltan datos' });
+
+    try {
+        const media = new MessageMedia(mimetype || 'application/pdf', data, filename || 'reporte.pdf');
+        const tel = formatearTel(phone);
+        const numberId = await client.getNumberId(tel);
+        if (!numberId) throw new Error(`El número ${tel} no está registrado en WhatsApp`);
+        await client.sendMessage(numberId._serialized, media, { caption: caption || '' });
+        console.log(`📎 Archivo enviado a ${tel}: ${filename}`);
+        res.json({ ok: true, mensaje: 'Archivo enviado correctamente' });
+    } catch (error) {
+        console.error('Error al enviar archivo:', error.message);
+        res.status(500).json({ ok: false, error: error.message });
+    }
+});
+
 app.get('/status', (req, res) => {
     res.json({ ok: clientReady, estado: clientReady ? 'conectado' : 'desconectado' });
 });
