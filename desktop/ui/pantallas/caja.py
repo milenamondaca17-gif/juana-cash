@@ -1338,23 +1338,37 @@ class CajaScreen(QWidget):
         cobros_fiado = []
         total_cobros_fiado_ef = 0.0
         fiados_nuevos_turno = []
-        try:
-            from datetime import datetime as _dtnow
-            _hasta = _dtnow.now().strftime("%Y-%m-%dT%H:%M:%S")
-            _desde = apertura or ""
-            if _desde:
+        from datetime import datetime as _dtnow
+        _hasta = _dtnow.now().strftime("%Y-%m-%dT%H:%M:%S")
+        _desde = apertura or ""
+        if _desde:
+            try:
                 r_cf = requests.get(f"{API_URL}/fiados/cobros-turno",
-                                    params={"desde": _desde, "hasta": _hasta}, timeout=3)
+                                    params={"desde": _desde, "hasta": _hasta}, timeout=10)
                 if r_cf.status_code == 200:
                     cf_data = r_cf.json()
                     cobros_fiado = cf_data.get("cobros", [])
                     total_cobros_fiado_ef = float(cf_data.get("total_efectivo", 0))
+                else:
+                    datos_ok = False
+            except Exception:
+                datos_ok = False
+            try:
                 r_fn = requests.get(f"{API_URL}/fiados/turno",
-                                    params={"desde": _desde, "hasta": _hasta}, timeout=3)
+                                    params={"desde": _desde, "hasta": _hasta}, timeout=10)
                 if r_fn.status_code == 200:
                     fiados_nuevos_turno = r_fn.json()
-        except Exception:
-            pass
+            except Exception:
+                pass
+
+        if not datos_ok:
+            QMessageBox.critical(
+                self, "Error al cerrar turno",
+                "❌ No se pudieron cargar los datos del turno.\n\n"
+                "Verificá que el sistema esté funcionando e intentá de nuevo.\n"
+                "No se puede cerrar con datos incompletos."
+            )
+            return
 
         efectivo_esperado = (total_vendido
             + monto_apertura
