@@ -809,7 +809,7 @@ class VentasScreen(QWidget):
         btn_cancelar.setFixedHeight(40)
         btn_cancelar.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         btn_cancelar.setStyleSheet(f"QPushButton {{ background: #7f1d1d; color: #fca5a5; border-radius: 8px; font-size: 13px; font-weight: bold; border: 1px solid #ef4444; }} QPushButton:hover {{ background: #991b1b; }}")
-        btn_cancelar.clicked.connect(self.cancelar_venta)
+        btn_cancelar.clicked.connect(lambda: self.cancelar_venta(confirmar=True))
         fila_btns.addWidget(btn_cancelar)
 
         btn_informe = QPushButton("📋")
@@ -2413,8 +2413,8 @@ class VentasScreen(QWidget):
         if widget_activo is None or isinstance(widget_activo, (QPushButton, QTableWidget)):
             self.input_buscar.setFocus()
 
-    def cancelar_venta(self):
-        if self.items_venta:
+    def cancelar_venta(self, confirmar=False):
+        if confirmar and self.items_venta:
             resp = QMessageBox.question(
                 self, "Cancelar venta",
                 f"¿Cancelar el ticket con {len(self.items_venta)} producto(s)?\nSe perderán todos los items.",
