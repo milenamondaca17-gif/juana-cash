@@ -627,13 +627,15 @@ class CajaScreen(QWidget):
                 datos = r.json() if r.status_code == 200 else []
             except Exception:
                 datos = []
+            if _dialog_abierto[0]:
+                QTimer.singleShot(0, lambda d=datos: _aplicar_historial(d))
+
+        def _aplicar_historial(datos):
             if not _dialog_abierto[0]:
                 return
             tabla.setRowCount(0)
             colores = ["white", "#27ae60", "#3498db", "#009ee3", "#9b59b6", "#e74c3c", "#f39c12"]
             for d in datos:
-                if not _dialog_abierto[0]:
-                    return
                 row = tabla.rowCount()
                 tabla.insertRow(row)
                 vals = [
@@ -650,8 +652,7 @@ class CajaScreen(QWidget):
                     item = QTableWidgetItem(str(val))
                     item.setForeground(__import__('PyQt6.QtGui', fromlist=['QColor']).QColor(color))
                     tabla.setItem(row, col, item)
-            if _dialog_abierto[0]:
-                lbl_estado.setText(f"✅ {len(datos)} día(s) con ventas" if datos else "Sin datos aún")
+            lbl_estado.setText(f"✅ {len(datos)} día(s) con ventas" if datos else "Sin datos aún")
 
         threading.Thread(target=cargar, daemon=True).start()
         dialog.exec()
@@ -1268,17 +1269,33 @@ class CajaScreen(QWidget):
         apertura = self._apertura_iso()
         params_turno = {"desde": apertura} if apertura else {}
 
+        datos_ok = True
         try:
             r_hoy = requests.get(f"{API_URL}/reportes/hoy", params=params_turno, timeout=5)
-            datos_hoy = r_hoy.json() if r_hoy.status_code == 200 else {}
+            if r_hoy.status_code == 200:
+                datos_hoy = r_hoy.json()
+            else:
+                datos_hoy = {}; datos_ok = False
         except Exception:
-            datos_hoy = {}
+            datos_hoy = {}; datos_ok = False
 
         try:
             r_gastos = requests.get(f"{API_URL}/gastos/hoy", params=params_turno, timeout=5)
-            datos_gastos = r_gastos.json() if r_gastos.status_code == 200 else {}
+            if r_gastos.status_code == 200:
+                datos_gastos = r_gastos.json()
+            else:
+                datos_gastos = {}; datos_ok = False
         except Exception:
-            datos_gastos = {}
+            datos_gastos = {}; datos_ok = False
+
+        if not datos_ok:
+            QMessageBox.critical(
+                self, "Error al cerrar turno",
+                "❌ No se pudieron cargar los datos del turno.\n\n"
+                "Verificá que el sistema esté funcionando e intentá de nuevo.\n"
+                "No se puede cerrar con datos incompletos."
+            )
+            return
 
         ventas = datos_hoy.get("ventas", [])
         desglose = datos_hoy.get("desglose_metodos", {})
