@@ -891,7 +891,6 @@ class VentasScreen(QWidget):
         QShortcut(QKeySequence("F5"), self).activated.connect(self.pausar_venta_actual)
         QShortcut(QKeySequence("F6"), self).activated.connect(self.abrir_busqueda_avanzada)
         QShortcut(QKeySequence("F9"), self).activated.connect(self.cobrar)
-        QShortcut(QKeySequence("Escape"), self).activated.connect(self.cancelar_venta)
 
         # ── Foco automático para lectora de barras ──
         # Cada 600ms verifica si el foco está en otro lado y lo devuelve
@@ -2415,6 +2414,15 @@ class VentasScreen(QWidget):
             self.input_buscar.setFocus()
 
     def cancelar_venta(self):
+        if self.items_venta:
+            resp = QMessageBox.question(
+                self, "Cancelar venta",
+                f"¿Cancelar el ticket con {len(self.items_venta)} producto(s)?\nSe perderán todos los items.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No
+            )
+            if resp != QMessageBox.StandardButton.Yes:
+                return
         self.items_venta = []
         self.cliente_actual = None
         self.lbl_cliente_info.hide()
