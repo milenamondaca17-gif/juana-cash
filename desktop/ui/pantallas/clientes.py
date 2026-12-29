@@ -1320,7 +1320,7 @@ class ClientesScreen(QWidget):
         btns.addWidget(btn_env)
         lay.addLayout(btns)
 
-        def _enviar_imagen(telefono, path):
+        def _enviar_imagen(telefono, path, caption=""):
             try:
                 mime = mimetypes.guess_type(path)[0] or "image/jpeg"
                 with open(path, "rb") as f:
@@ -1328,7 +1328,7 @@ class ClientesScreen(QWidget):
                 nombre = path.split("/")[-1].split("\\")[-1]
                 r2 = requests.post(
                     "http://127.0.0.1:3001/send-file",
-                    json={"phone": telefono, "filename": nombre, "mimetype": mime, "data": data_b64, "caption": ""},
+                    json={"phone": telefono, "filename": nombre, "mimetype": mime, "data": data_b64, "caption": caption},
                     timeout=30
                 )
                 return r2.status_code == 200
@@ -1337,8 +1337,8 @@ class ClientesScreen(QWidget):
 
         def enviar():
             msg = txt.toPlainText().strip()
-            if not msg:
-                QMessageBox.warning(dialog, "Error", "Escribí un mensaje primero")
+            if not msg and not imagenes_paths:
+                QMessageBox.warning(dialog, "Error", "Escribí un mensaje o agregá imágenes primero")
                 return
             btn_env.setEnabled(False)
             btn_c.setEnabled(False)
@@ -1350,14 +1350,22 @@ class ClientesScreen(QWidget):
             for i, c in enumerate(contactos):
                 lbl_estado.setText(f"Enviando a {c['nombre']}... ({i + 1}/{len(contactos)})")
                 QApplication.processEvents()
-                ok, _ = enviar_ticket_whatsapp(c["telefono"], msg)
-                if ok:
-                    enviados += 1
-                    for img_path in imagenes_paths:
-                        time.sleep(1)
-                        _enviar_imagen(c["telefono"], img_path)
+                if imagenes_paths:
+                    # Primera imagen lleva el texto como caption
+                    ok = _enviar_imagen(c["telefono"], imagenes_paths[0], caption=msg)
+                    if ok:
+                        enviados += 1
+                        for img_path in imagenes_paths[1:]:
+                            time.sleep(1)
+                            _enviar_imagen(c["telefono"], img_path, caption="")
+                    else:
+                        errores += 1
                 else:
-                    errores += 1
+                    ok, _ = enviar_ticket_whatsapp(c["telefono"], msg)
+                    if ok:
+                        enviados += 1
+                    else:
+                        errores += 1
                 barra.setValue(i + 1)
                 QApplication.processEvents()
                 if i < len(contactos) - 1:
