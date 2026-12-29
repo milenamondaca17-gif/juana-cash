@@ -7,7 +7,7 @@ from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
                               QDialog, QFormLayout, QDoubleSpinBox, QMenu, QComboBox,
                               QTabWidget, QDateEdit, QGridLayout, QScrollArea,
                               QSizePolicy, QSplitter, QTextEdit, QProgressBar,
-                              QApplication)
+                              QApplication, QFileDialog, QListWidget, QListWidgetItem)
 from PyQt6.QtCore import QDate, Qt, QSize
 from PyQt6.QtGui import QFont, QColor
 
@@ -1214,6 +1214,8 @@ class ClientesScreen(QWidget):
 
     def _difusion_wa(self):
         import time
+        import base64
+        import mimetypes
         from ui.pantallas.whatsapp_ticket import servidor_activo, enviar_ticket_whatsapp
         if not servidor_activo():
             QMessageBox.warning(self, "WhatsApp inactivo", "El servidor de WhatsApp no está corriendo.")
@@ -1228,9 +1230,11 @@ class ClientesScreen(QWidget):
             QMessageBox.information(self, "Sin contactos", "No hay contactos WA con teléfono registrado.")
             return
 
+        imagenes_paths = []
+
         dialog = QDialog(self)
         dialog.setWindowTitle("📢 Difusión WhatsApp")
-        dialog.setMinimumWidth(460)
+        dialog.setMinimumWidth(500)
         dialog.setStyleSheet(f"background: {_BG}; color: {_TXT};")
         lay = QVBoxLayout(dialog)
         lay.setSpacing(12)
@@ -1241,10 +1245,56 @@ class ClientesScreen(QWidget):
         lay.addWidget(lbl_info)
 
         txt = QTextEdit()
-        txt.setPlaceholderText("Escribí el mensaje para todos los contactos...")
-        txt.setMinimumHeight(140)
+        txt.setPlaceholderText("Escribí el mensaje de presentación...")
+        txt.setMinimumHeight(120)
         txt.setStyleSheet(f"QTextEdit {{ background: {_CARD}; border: 1.5px solid {_BOR}; border-radius: 8px; padding: 8px; color: {_TXT}; font-size: 14px; }}")
+        txt.setPlainText(
+            "Hola! 👋 Somos *San Valentín Autoservicio*, tu almacén de Di Paola 480, Palmira.\n\n"
+            "Te enviamos nuestras ofertas de temporada. 🎄\n\n"
+            "¡Felices Fiestas!"
+        )
         lay.addWidget(txt)
+
+        lbl_img = QLabel("📎 Imágenes adjuntas (opcional):")
+        lbl_img.setStyleSheet(f"color: {_TXT}; font-size: 13px; font-weight: bold;")
+        lay.addWidget(lbl_img)
+
+        lista_imgs = QListWidget()
+        lista_imgs.setMaximumHeight(90)
+        lista_imgs.setStyleSheet(f"QListWidget {{ background: {_CARD}; border: 1.5px solid {_BOR}; border-radius: 8px; color: {_TXT}; font-size: 12px; }}")
+        lay.addWidget(lista_imgs)
+
+        btns_img = QHBoxLayout()
+        btn_add_img = QPushButton("➕ Agregar imágenes")
+        btn_add_img.setFixedHeight(32)
+        btn_add_img.setStyleSheet(f"QPushButton {{ background: {_CARD}; color: {_TXT}; border: 1.5px solid {_BOR}; border-radius: 7px; padding: 0 12px; }} QPushButton:hover {{ border-color: #25D366; }}")
+        btn_rem_img = QPushButton("🗑 Quitar seleccionada")
+        btn_rem_img.setFixedHeight(32)
+        btn_rem_img.setStyleSheet(f"QPushButton {{ background: {_CARD}; color: {_MUT}; border: 1.5px solid {_BOR}; border-radius: 7px; padding: 0 12px; }}")
+        btns_img.addWidget(btn_add_img)
+        btns_img.addWidget(btn_rem_img)
+        lay.addLayout(btns_img)
+
+        def agregar_imagenes():
+            paths, _ = QFileDialog.getOpenFileNames(
+                dialog, "Seleccionar imágenes", "",
+                "Imágenes (*.jpg *.jpeg *.png *.gif *.webp)"
+            )
+            for p in paths:
+                if p not in imagenes_paths:
+                    imagenes_paths.append(p)
+                    item = QListWidgetItem(p.split("/")[-1].split("\\")[-1])
+                    item.setToolTip(p)
+                    lista_imgs.addItem(item)
+
+        def quitar_imagen():
+            row = lista_imgs.currentRow()
+            if row >= 0:
+                imagenes_paths.pop(row)
+                lista_imgs.takeItem(row)
+
+        btn_add_img.clicked.connect(agregar_imagenes)
+        btn_rem_img.clicked.connect(quitar_imagen)
 
         lbl_estado = QLabel("")
         lbl_estado.setStyleSheet(f"color: {_MUT}; font-size: 12px;")
@@ -1270,6 +1320,21 @@ class ClientesScreen(QWidget):
         btns.addWidget(btn_env)
         lay.addLayout(btns)
 
+        def _enviar_imagen(telefono, path):
+            try:
+                mime = mimetypes.guess_type(path)[0] or "image/jpeg"
+                with open(path, "rb") as f:
+                    data_b64 = base64.b64encode(f.read()).decode()
+                nombre = path.split("/")[-1].split("\\")[-1]
+                r2 = requests.post(
+                    "http://127.0.0.1:3001/send-file",
+                    json={"phone": telefono, "filename": nombre, "mimetype": mime, "data": data_b64, "caption": ""},
+                    timeout=30
+                )
+                return r2.status_code == 200
+            except Exception:
+                return False
+
         def enviar():
             msg = txt.toPlainText().strip()
             if not msg:
@@ -1278,6 +1343,8 @@ class ClientesScreen(QWidget):
             btn_env.setEnabled(False)
             btn_c.setEnabled(False)
             txt.setEnabled(False)
+            btn_add_img.setEnabled(False)
+            btn_rem_img.setEnabled(False)
             barra.setVisible(True)
             enviados = errores = 0
             for i, c in enumerate(contactos):
@@ -1286,12 +1353,15 @@ class ClientesScreen(QWidget):
                 ok, _ = enviar_ticket_whatsapp(c["telefono"], msg)
                 if ok:
                     enviados += 1
+                    for img_path in imagenes_paths:
+                        time.sleep(1)
+                        _enviar_imagen(c["telefono"], img_path)
                 else:
                     errores += 1
                 barra.setValue(i + 1)
                 QApplication.processEvents()
                 if i < len(contactos) - 1:
-                    time.sleep(2)
+                    time.sleep(3)
             lbl_estado.setText(
                 f"✅ Enviado a {enviados}/{len(contactos)}" +
                 (f"  —  ❌ {errores} con error" if errores else "")
